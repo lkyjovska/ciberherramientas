@@ -1,7 +1,6 @@
 services:
   app:
-    build: .
-    image: lkyj004/ciberherramientas:latest
+    image: ghcr.io/lkyjovska/ciberherramientas:latest
     container_name: ciber-app
     restart: unless-stopped
     volumes:

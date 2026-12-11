@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Usuario sin privilegios y carpeta para la base de datos
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
+RUN useradd --no-log-init --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
     && mkdir /data && chown appuser:appuser /data
 
 COPY requirements.txt .
