@@ -1,16 +1,54 @@
 services:
+  db:
+    image: mariadb:11.4
+    container_name: ciber-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_datos:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   app:
     image: ghcr.io/lkyjovska/ciberherramientas:latest
     container_name: ciber-app
     restart: unless-stopped
-    volumes:
-      - datos:/data
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
-      - interna
+      - frontend
+      - backend
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
+
+  adminer:
+    image: adminer:latest
+    container_name: ciber-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+    networks:
+      - frontend
+      - backend
 
   caddy:
     image: caddy:2
@@ -20,19 +58,25 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+    environment:
+      ADMINER_USER: ${ADMINER_USER}
+      ADMINER_HASH: ${ADMINER_HASH}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     networks:
-      - interna
+      - frontend
     depends_on:
       - app
+      - adminer
 
 volumes:
-  datos:
+  db_datos:
   caddy_data:
   caddy_config:
 
 networks:
-  interna:
+  frontend:
+  backend:
+    internal: true

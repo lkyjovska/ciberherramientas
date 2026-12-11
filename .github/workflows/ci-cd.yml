@@ -123,11 +123,11 @@ jobs:
 
       - name: Comprobar https://DOMINIO/health = 200
         run: |
-          for i in $(seq 1 10); do
+          for i in $(seq 1 12); do
             CODIGO=$(curl -s -o /dev/null -w "%{http_code}" "https://${DOMINIO}/health")
             echo "Intento $i: HTTP $CODIGO"
             if [ "$CODIGO" = "200" ]; then exit 0; fi
-            sleep 6
+            sleep 10
           done
           echo "ERROR: /health no responde 200"
           exit 1

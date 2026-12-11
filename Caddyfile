@@ -1,6 +1,4 @@
-app.conocimiento-lab.es {
-    reverse_proxy app:8000
-
+(seguridad) {
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
@@ -8,4 +6,31 @@ app.conocimiento-lab.es {
         Referrer-Policy "no-referrer"
         -Server
     }
+}
+
+# Aplicacion web (HTML + API)
+app.conocimiento-lab.es {
+    import seguridad
+    reverse_proxy app:8000
+}
+
+# Solo la API REST (JSON)
+api.conocimiento-lab.es {
+    import seguridad
+    @api path /api/* /health
+    handle @api {
+        reverse_proxy app:8000
+    }
+    handle {
+        respond "Solo API: usa /api/herramientas" 404
+    }
+}
+
+# Adminer protegido con usuario y contrasena
+adminer.conocimiento-lab.es {
+    import seguridad
+    basic_auth {
+        {$ADMINER_USER} {$ADMINER_HASH}
+    }
+    reverse_proxy adminer:8080
 }

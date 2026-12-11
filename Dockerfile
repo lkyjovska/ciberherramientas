@@ -1,14 +1,12 @@
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    DB_PATH=/data/herramientas.db
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Usuario sin privilegios y carpeta para la base de datos
-RUN useradd --no-log-init --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
-    && mkdir /data && chown appuser:appuser /data
+# Usuario sin privilegios (la app no corre como root)
+RUN useradd --no-log-init --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
