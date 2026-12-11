@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    image: lkyj004/ciberherramientas:latest
+    container_name: ciber-app
+    restart: unless-stopped
+    volumes:
+      - datos:/data
+    networks:
+      - interna
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  caddy:
+    image: caddy:2
+    container_name: ciber-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - interna
+    depends_on:
+      - app
+
+volumes:
+  datos:
+  caddy_data:
+  caddy_config:
+
+networks:
+  interna:
